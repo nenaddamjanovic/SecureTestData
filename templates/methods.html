@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Protection methods{% endblock %}
+{% block content %}
+<h1>What protects what?</h1><p class="lead">Masking creates usable test data. Tokenization replaces IDs. Encryption protects the private lookup map.</p>
+<div class="table-scroll"><table><thead><tr><th>Method</th><th>Purpose</th><th>Recovery and limits</th></tr></thead><tbody>
+<tr><td>Random token · 128 bits</td><td>New student IDs per run</td><td>Recover ID through the map. Relations remain intact.</td></tr>
+<tr><td>HMAC-SHA256</td><td>Stable pseudonyms for the same key, scope and ID</td><td>No decrypt operation. Map lookup is available. Stability enables linkage across runs.</td></tr>
+<tr><td>Numeric random token</td><td>Preserve decimal digits and source ID length, including leading zeros</td><td>Lookup map; not FPE encryption. Short IDs have small domains. Not stronger than 128-bit random tokens.</td></tr>
+<tr><td>Fernet</td><td>AES-128-CBC + HMAC-SHA256 for the map</td><td>Default; old encrypted maps remain readable.</td></tr>
+<tr><td>AES-256-GCM</td><td>Authenticated encryption for the map</td><td>Separate HKDF-derived key, random 96-bit nonce, authenticated header.</td></tr>
+<tr><td>ChaCha20-Poly1305</td><td>Authenticated encryption for the map</td><td>Separate HKDF-derived key, random 96-bit nonce, authenticated header.</td></tr>
+<tr><td>Faker / pseudonyms / redaction</td><td>Replace or remove personal detail</td><td>No original names or emails are stored in the map.</td></tr>
+<tr><td>Year / year band / drop</td><td>Reduce birth-date detail</td><td>Remaining values can still help re-identification.</td></tr>
+</tbody></table></div>
+<h2>Policies</h2><p>Legacy, Basic and Strict preserve the previous behavior. Stable adds HMAC tokens to Strict. Numeric adds numeric tokens to Strict. Minimal redacts names and removes email and birth data.</p>
+<h2>Additional laboratory methods</h2><p>FF1 keeps numeric format for 6–18 digit IDs and is reversible with key/tweak; it has no authentication tag. Rule-based NER only recognizes configured names and supported contact patterns. Salted hashing is an educational example vulnerable to known-range dictionary attacks.</p><h2>Keys</h2><p>The existing master key stays in .secrets/token_map.key. HKDF derives separate keys for HMAC, AES-GCM and ChaCha20. It is not password hashing. Losing the master key prevents map recovery. You can encrypt the master key at rest through the administrator Key security page, with a separate passphrase. Protection is optional until enabled. Web sessions use a different key.</p>
+<h2>Limits</h2><p>CSV and SQLite are not encrypted. The local prototype does not guarantee anonymity. Laboratory adds FF1 FPE, rule-based NER, shuffling and general CSV policies. Evaluation compares synthetic domains using attacks, ML/utility metrics and runtime/Python-memory measurements. These experiments do not certify anonymity of the live dataset. Changing the map algorithm does not reduce re-identification risk in exported data.</p>
+{% endblock %}

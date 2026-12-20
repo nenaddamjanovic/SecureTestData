@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "name": "school_synthetic",
+  "tables": {
+    "students": {
+      "primary_key": "student_id",
+      "columns": {
+        "student_id": {
+          "classification": "direct",
+          "rule": {
+            "method": "random_token"
+          }
+        },
+        "first_name": {
+          "classification": "direct",
+          "rule": {
+            "method": "synthetic",
+            "kind": "first_name"
+          }
+        },
+        "last_name": {
+          "classification": "direct",
+          "rule": {
+            "method": "synthetic",
+            "kind": "last_name"
+          }
+        },
+        "email": {
+          "classification": "direct",
+          "rule": {
+            "method": "synthetic",
+            "kind": "email"
+          }
+        },
+        "phone": {
+          "classification": "direct",
+          "rule": {
+            "method": "synthetic",
+            "kind": "phone"
+          }
+        },
+        "date_of_birth": {
+          "classification": "quasi",
+          "rule": {
+            "method": "synthetic",
+            "kind": "birthdate"
+          }
+        },
+        "city": {
+          "classification": "quasi",
+          "rule": {
+            "method": "synthetic",
+            "kind": "city"
+          }
+        },
+        "gender": {
+          "classification": "quasi",
+          "rule": {
+            "method": "synthetic",
+            "kind": "gender"
+          }
+        },
+        "sensitive": {
+          "classification": "sensitive",
+          "rule": {
+            "method": "synthetic",
+            "kind": "sensitive"
+          }
+        },
+        "notes": {
+          "classification": "free_text",
+          "rule": {
+            "method": "redact"
+          }
+        }
+      }
+    },
+    "grades": {
+      "primary_key": "grade_id",
+      "columns": {
+        "grade_id": {
+          "classification": "direct",
+          "rule": {
+            "method": "random_token"
+          }
+        },
+        "student_id": {
+          "classification": "operational",
+          "rule": {
+            "method": "reference",
+            "table": "students",
+            "column": "student_id"
+          }
+        },
+        "subject": {
+          "classification": "operational",
+          "rule": {
+            "method": "keep"
+          }
+        },
+        "grade": {
+          "classification": "sensitive",
+          "rule": {
+            "method": "synthetic",
+            "kind": "grade"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+# Tajne i lokalne privatne mape nikada ne dodajemo u Git.
+.secrets/*
+!.secrets/.gitkeep
+private/*
+!private/.gitkeep
+*.key
+*.enc
+.env
+.env.*
+
+# Generisani podaci i baze.
+data/*
+!data/.gitkeep
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.csv
+reports/
+exports/
+
+# Python i razvojno okruženje.
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.idea/
+.vscode/
+
+# Web podaci i odvojena tajna za sesije.
+instance/*
+!instance/.gitkeep
+*.log
+
+# Agregatni mereni primeri su dokumentacija, bez privatnih podataka.
+!docs/sample_results/*.csv
+
+# Final: encrypted dataset backups stay private.
+private/backups/
+*.tmp

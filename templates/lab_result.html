@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Lab result{% endblock %}
+{% block content %}
+{% if active_lab_runs[run.domain]==run.id %}<p class="notice success">This is the active {{ run.domain }} laboratory dataset.</p>{% endif %}
+{% if report.rollback %}<p class="notice">Restored from an encrypted backup as a new lab run. Earlier runs remain unchanged.</p>{% endif %}
+<h1>{{ run.domain|capitalize }} / {{ run.policy }}</h1><p>{{ count }} parent records and {{ child_count }} linked records. Showing at most 20 rows per table. Private column maps are excluded from downloads.</p>
+<p>Map cipher: <strong>{{ report.map_algorithm }}</strong>. Columns and policies are defined by the generic JSON schema.</p>
+{% for title,rows in [(parent,people),(child,details)] %}<h2>{{ title }}</h2><div class="table-scroll"><table><thead><tr>{% for field in rows[0] %}<th>{{ field }}</th>{% endfor %}</tr></thead><tbody>{% for row in rows %}<tr>{% for value in row.values() %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endfor %}
+<div class="download-links">{% for filename in [parent+'.csv',child+'.csv','report.json'] %}<a class="button" href="{{ url_for('lab_file',lab_id=run.id,filename=filename) }}">{{ filename }}</a>{% endfor %}</div>
+<form method="post" action="{{ url_for('lab_validate',lab_id=run.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="primary">Validate current CSV</button></form>
+{% if run.validation %}<h2>Latest validation: <span class="status {{ 'pass' if run.validation.valid else 'fail' }}">{{ 'PASS' if run.validation.valid else 'FAIL' }}</span></h2><ul>{% for check in run.validation.checks %}<li>{{ 'PASS' if check.passed else 'FAIL' }} · {{ check.name }}</li>{% endfor %}</ul>{% endif %}
+{% if current_user.role=='admin' %}<a class="button" href="{{ url_for('lab_recover',lab_id=run.id) }}">Recover one original ID</a>{% endif %}
+<p class="notice warning">These are protected test data, not a guarantee of anonymity. FF1 is reversible and does not authenticate ciphertext; shuffling/synthetic replacement can change per-person facts.</p>
+{% endblock %}

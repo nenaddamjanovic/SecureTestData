@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Key security{% endblock %}
+{% block content %}
+<h1>Key security</h1><p class="lead">Protect the master key on disk with a separate vault passphrase.</p>
+{% if error %}<p class="notice error">{{ error }}</p>{% endif %}
+<p>Storage: <strong>{{ 'ENCRYPTED' if key_protected else 'PLAINTEXT — protection not enabled' }}</strong> · Vault: <strong>{{ ('UNLOCKED' if key_available else 'LOCKED') if key_protected else 'not configured' }}</strong></p>
+{% if key_plaintext_remaining %}<p class="notice error">An encrypted key exists, but a plaintext copy is still present in this application folder. At-rest protection is incomplete. Enter the vault passphrase to verify the encrypted copy and finish removing the matching plaintext file.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="finish_removal"><div class="field"><label for="finish_password">Vault passphrase</label><input id="finish_password" type="password" name="vault_password" maxlength="256" required autocomplete="off"></div><button>Finish plaintext removal</button></form>{% endif %}
+{% if not key_protected %}
+<p>The master key is currently stored as token_map.key. Enable protection to encrypt the same key with AES-256-GCM using a scrypt-derived password key. Existing token maps will still work.</p>
+<p class="notice warning">Save the vault passphrase privately, separately from your login password. It cannot be reset to recover the existing key. This removes the plaintext key file after verifying the encrypted copy; it does not erase backups, synced copies or disk sectors.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="protect"><div class="field"><label for="protect_password">New vault passphrase (14–256 characters)</label><input id="protect_password" type="password" name="vault_password" minlength="14" maxlength="256" required autocomplete="new-password"></div><div class="field"><label for="confirm_password">Repeat vault passphrase</label><input id="confirm_password" type="password" name="vault_confirm" minlength="14" maxlength="256" required autocomplete="new-password"></div><button class="primary">Enable key protection</button></form>
+{% else %}
+<p>The encrypted key is stored in token_map.key.enc. The passphrase is not stored. The decrypted key is used only in server memory during the unlock window.</p>
+{% if key_available %}
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="lock"><button class="primary">Lock now</button></form>
+{% else %}
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="unlock"><div class="field"><label for="unlock_password">Vault passphrase</label><input id="unlock_password" type="password" name="vault_password" maxlength="256" required autocomplete="off"></div><button class="primary">Unlock for 5 minutes</button></form>
+{% endif %}
+<p>Unlock applies to this local server process, including backend validation requested by a tester. It never gives testers access to the key or ID recovery. The vault locks after five minutes, administrator sign-out or server restart.</p>
+{% endif %}
+<h2>Limits</h2><p>A strong passphrase protects a stolen encrypted key file. It does not protect an unlocked process against malware, a keylogger or full control of this computer. Python cannot guarantee erasing every copy from RAM. CSV and SQLite remain readable test data. Session signing uses a separate key file.</p>
+{% endblock %}

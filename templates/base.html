@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SecureTestData{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-symbol">S</span>SecureTestData</a>
+    {% if current_user %}
+    <nav aria-label="Main navigation">
+      <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Overview</a>
+      <a href="{{ url_for('data_view') }}" {% if request.endpoint == 'data_view' %}aria-current="page"{% endif %}>Data</a>
+      {% if current_user.role == 'admin' %}<a href="{{ url_for('transform_view') }}" {% if request.endpoint == 'transform_view' %}aria-current="page"{% endif %}>Transform</a>{% endif %}
+      <a href="{{ url_for('methods_view') }}">Methods</a>
+      {% if current_user.role == 'admin' %}<a href="{{ url_for('key_security') }}">Key security</a>{% endif %}
+      {% if current_user.role == 'admin' %}<a href="{{ url_for('backups_view') }}">Backups</a>{% endif %}
+      <a href="{{ url_for('laboratory') }}">Laboratory</a>
+      <a href="{{ url_for('evaluation_index') }}">Evaluation</a>
+    </nav>
+    <div class="account"><span>{{ current_user.username }} <small>{{ current_user.role }}</small></span>
+      <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button">Sign out</button></form>
+    </div>
+    {% else %}<span class="header-note">Data Security and Protection · FIŠ</span>{% endif %}
+  </div>
+</header>
+<main class="container">
+  {% for category, message in get_flashed_messages(with_categories=true) %}<div class="notice {{ category }}" role="status">{{ message }}</div>{% endfor %}
+  {% if current_user and key_protected and not key_available %}<p class="notice warning">Key vault is locked. Viewing masked data and downloads remain available; transformations, ID recovery and full validation require an administrator to unlock it.</p>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="container footer">Local educational prototype. All records are synthetic. Masking does not guarantee anonymity.</footer>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">WORKSPACE</p><h1>Test data overview</h1><p class="lead">A synthetic school dataset, with every transformation kept as a separate run.</p></div>
+{% if current_user.role == 'admin' %}<a class="button primary" href="{{ url_for('transform_view') }}">New transformation</a>{% endif %}</div>
+{% if active_school_run %}<p class="notice success">Active test dataset: <a href="{{ url_for('run_detail',run_id=active_school_run) }}">{{ active_school_run[:10] }}</a>. Rollback changes this active version and preserves run history.</p>{% endif %}
+<dl class="stats">
+ <div><dt>Source students</dt><dd>{{ students }}</dd></div>
+ <div><dt>Related grades</dt><dd>{{ grades }}</dd></div>
+ <div><dt>Saved runs</dt><dd>{{ runs|length }}</dd></div>
+ <div><dt>Your access</dt><dd class="role-value">{{ current_user.role|capitalize }}</dd></div>
+</dl>
+<section class="section-heading"><div><h2>Source and dynamic masking</h2><p>{% if current_user.role == 'admin' %}Your live view shows the synthetic original. A tester receives a masked response from the same source.{% else %}Your live view applies the strict policy in the backend. Original identities are excluded from the response.{% endif %}</p></div><a class="button" href="{{ url_for('data_view') }}">Open data</a></section>
+<div class="section-heading"><div><h2>Transformation history</h2><p>Open a run to inspect its exports and perform a fresh validation.</p></div></div>
+{% if runs %}
+<div class="table-scroll"><table><thead><tr><th>Run</th><th>Policy</th><th>Records</th><th>Created UTC</th><th>Type</th><th></th></tr></thead><tbody>
+{% for run in runs %}<tr><td class="mono">{{ run.id[:10] }}</td><td>{{ run.policy|capitalize }}</td><td>{{ run.students }} students / {{ run.grades }} grades</td><td>{{ run.created_at }}</td><td>{{ 'CSV demo' if run.kind == 'demo' else 'SQLite + CSV' }}</td><td><a href="{{ url_for('run_detail', run_id=run.id) }}">Open run</a></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty"><h3>No saved transformations yet</h3><p>{% if current_user.role == 'admin' %}Choose a policy and create your first masked dataset.{% else %}An administrator can create a dataset for you to inspect and download. The live masked view is already available.{% endif %}</p></div>{% endif %}
+{% endblock %}

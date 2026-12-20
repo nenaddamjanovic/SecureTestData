@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Evaluation{% endblock %}
+{% block content %}
+<h1>Privacy, utility and performance</h1><p class="lead">Reproducible experiments on larger synthetic school and customer datasets. These results do not measure anonymity of the live 20-student database.</p>
+<p>Compare original data and seven policies: balanced, strict, pseudonym, shuffle, synthetic, FF1 and salted hashing. The worker runs in a separate process, so this page stays responsive.</p>
+{% if current_user.role=='admin' %}<form method="post" class="toolbar"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="field"><label for="size">Records per domain</label><select name="size" id="size"><option>250</option><option>100</option><option>500</option></select></div><div class="field"><label for="speed">Benchmark</label><select name="speed" id="speed"><option value="quick">Quick · 100 / 250 records, 2 repeats</option><option value="full">Full · 100 / 500 / 1000 records, 3 repeats</option></select></div><button class="primary">Start evaluation</button></form>{% endif %}
+<p>One job at a time. An unlocked key is required to start; the worker holds its key in memory until completion, even if the web vault later locks. No passphrase or key is written to the report or command arguments.</p>
+<h2>Saved experiments</h2><ul>{% for job in jobs %}<li><a href="{{ url_for('evaluation_detail',evaluation_id=job.id) }}">{{ job.created_at }} · {{ job.state }} · {{ job.progress }}%</a></li>{% else %}<li>No experiments yet.</li>{% endfor %}</ul>
+{% endblock %}

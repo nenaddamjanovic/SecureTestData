@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Sign in · SecureTestData{% endblock %}
+{% block content %}
+<div class="login-layout">
+ <section class="login-intro">
+   <p class="eyebrow">PRIVACY FOR TEST ENVIRONMENTS</p>
+   <h1>Useful test data.<br>Less personal detail.</h1>
+   <p class="lead">Prepare a masked copy, preserve student–grade relationships and check the result.</p>
+   <div class="intro-rule"></div>
+   <p>Administrators manage transformations. Testers work with masked views and approved exports.</p>
+ </section>
+ <section class="login-form-area">
+   <h2>Sign in</h2><p>Use the credentials printed by <code>setup_demo.py</code>.</p>
+   {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+   <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="username">Username</label><input id="username" name="username" autocomplete="username" required autofocus maxlength="80">
+    <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button class="primary">Sign in</button>
+   </form>
+   <p class="muted small">Accounts: admin and tester. Passwords are generated locally during setup.</p>
+ </section>
+</div>
+{% endblock %}

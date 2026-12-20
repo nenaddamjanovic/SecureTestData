@@ -1,0 +1,2 @@
+{% extends 'base.html' %}
+{% block content %}<div class="error-page"><p class="eyebrow">REQUEST {{ code }}</p><h1>{{ 'Access denied' if code == 403 else 'Request unavailable' }}</h1><p class="lead">{{ message }}</p><a class="button" href="{{ url_for('index') if current_user else url_for('login') }}">Return to workspace</a></div>{% endblock %}

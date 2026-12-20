@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "name": "basic",
+  "students": {
+    "student_id": {
+      "method": "random_token"
+    },
+    "first_name": {
+      "method": "synthetic_first_name"
+    },
+    "last_name": {
+      "method": "synthetic_last_name"
+    },
+    "email": {
+      "method": "test_email"
+    },
+    "date_of_birth": {
+      "method": "year"
+    }
+  },
+  "grades": {
+    "grade_id": {
+      "method": "keep"
+    },
+    "student_id": {
+      "method": "reference",
+      "table": "students",
+      "column": "student_id"
+    },
+    "subject": {
+      "method": "keep"
+    },
+    "grade": {
+      "method": "keep"
+    }
+  }
+}

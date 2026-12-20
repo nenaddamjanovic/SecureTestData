@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Data · SecureTestData{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">DATA EXPLORER</p><h1>Students and grades</h1><p class="lead">{{ description }}</p></div></div>
+<form class="toolbar" method="get">
+ <div class="field"><label for="dataset">Dataset</label><select name="dataset" id="dataset">
+ <option value="live" {% if selected == 'live' %}selected{% endif %}>{{ 'Source database · administrator' if current_user.role == 'admin' else 'Live source · dynamic masking' }}</option>
+ {% for run in runs %}<option value="{{ run.id }}" {% if selected == run.id %}selected{% endif %}>{{ run.policy|capitalize }} · {{ run.id[:10] }}{{ ' · CSV demo' if run.kind == 'demo' else '' }}</option>{% endfor %}
+ </select></div>
+ <div class="field grow"><label for="q">Search students</label><input id="q" name="q" value="{{ search }}" placeholder="Name, token or visible attribute" maxlength="100"></div>
+ <button class="primary">Apply</button>
+</form>
+<div class="section-heading"><h2>Students <span class="count">{{ matched }} / {{ total }}</span></h2>{% if chosen %}<a href="{{ url_for('run_detail', run_id=chosen.id) }}">Run details and validation</a>{% endif %}</div>
+{% if students %}
+<div class="table-scroll"><table><thead><tr>{% for field in fields %}<th>{{ labels.get(field, field) }}</th>{% endfor %}</tr></thead><tbody>
+{% for student in students %}<tr>{% for field in fields %}<td {% if field == 'student_id' %}class="token-cell mono"{% endif %}>{{ student[field] }}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty"><p>No students match this search.</p></div>{% endif %}
+<div class="pagination"><span>Page {{ page }} of {{ page_count }} · 20 students per page</span><div>{% if page > 1 %}<a href="{{ url_for('data_view', dataset=selected, q=search, page=page-1) }}">Previous</a>{% endif %}{% if page < page_count %}<a href="{{ url_for('data_view', dataset=selected, q=search, page=page+1) }}">Next</a>{% endif %}</div></div>
+<div class="section-heading"><div><h2>Linked grades</h2><p>Grades for the students visible on this page. The student identifier connects both tables.</p></div></div>
+<div class="table-scroll"><table><thead><tr><th>Grade ID</th><th>Student ID</th><th>Subject</th><th>Grade</th></tr></thead><tbody>
+{% for grade in grades %}<tr><td>{{ grade.grade_id }}</td><td class="token-cell mono">{{ grade.student_id }}</td><td>{{ grade.subject }}</td><td><strong>{{ grade.grade }}</strong></td></tr>{% else %}<tr><td colspan="4">No linked grades to display.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

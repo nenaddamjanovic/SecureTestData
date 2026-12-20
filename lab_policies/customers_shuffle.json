@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "name": "customers_shuffle",
+  "tables": {
+    "customers": {
+      "primary_key": "customer_id",
+      "columns": {
+        "customer_id": {
+          "classification": "direct",
+          "rule": {
+            "method": "random_token"
+          }
+        },
+        "first_name": {
+          "classification": "direct",
+          "rule": {
+            "method": "synthetic",
+            "kind": "first_name"
+          }
+        },
+        "last_name": {
+          "classification": "direct",
+          "rule": {
+            "method": "synthetic",
+            "kind": "last_name"
+          }
+        },
+        "email": {
+          "classification": "direct",
+          "rule": {
+            "method": "synthetic",
+            "kind": "email"
+          }
+        },
+        "phone": {
+          "classification": "direct",
+          "rule": {
+            "method": "drop"
+          }
+        },
+        "date_of_birth": {
+          "classification": "quasi",
+          "rule": {
+            "method": "year_band",
+            "width": 10
+          }
+        },
+        "city": {
+          "classification": "quasi",
+          "rule": {
+            "method": "shuffle"
+          }
+        },
+        "gender": {
+          "classification": "quasi",
+          "rule": {
+            "method": "drop"
+          }
+        },
+        "sensitive": {
+          "classification": "sensitive",
+          "rule": {
+            "method": "drop"
+          }
+        },
+        "notes": {
+          "classification": "free_text",
+          "rule": {
+            "method": "redact"
+          }
+        }
+      }
+    },
+    "orders": {
+      "primary_key": "order_id",
+      "columns": {
+        "order_id": {
+          "classification": "direct",
+          "rule": {
+            "method": "random_token"
+          }
+        },
+        "customer_id": {
+          "classification": "operational",
+          "rule": {
+            "method": "reference",
+            "table": "customers",
+            "column": "customer_id"
+          }
+        },
+        "product": {
+          "classification": "operational",
+          "rule": {
+            "method": "keep"
+          }
+        },
+        "amount": {
+          "classification": "sensitive",
+          "rule": {
+            "method": "shuffle"
+          }
+        }
+      }
+    }
+  }
+}

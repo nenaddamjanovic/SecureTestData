@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "name": "customers_pseudonym",
+  "tables": {
+    "customers": {
+      "primary_key": "customer_id",
+      "columns": {
+        "customer_id": {
+          "classification": "direct",
+          "rule": {
+            "method": "hmac",
+            "scope": "customers-v1"
+          }
+        },
+        "first_name": {
+          "classification": "direct",
+          "rule": {
+            "method": "synthetic",
+            "kind": "first_name"
+          }
+        },
+        "last_name": {
+          "classification": "direct",
+          "rule": {
+            "method": "synthetic",
+            "kind": "last_name"
+          }
+        },
+        "email": {
+          "classification": "direct",
+          "rule": {
+            "method": "synthetic",
+            "kind": "email"
+          }
+        },
+        "phone": {
+          "classification": "direct",
+          "rule": {
+            "method": "partial_phone"
+          }
+        },
+        "date_of_birth": {
+          "classification": "quasi",
+          "rule": {
+            "method": "year"
+          }
+        },
+        "city": {
+          "classification": "quasi",
+          "rule": {
+            "method": "hmac",
+            "scope": "customers-city-v1"
+          }
+        },
+        "gender": {
+          "classification": "quasi",
+          "rule": {
+            "method": "keep"
+          }
+        },
+        "sensitive": {
+          "classification": "sensitive",
+          "rule": {
+            "method": "redact"
+          }
+        },
+        "notes": {
+          "classification": "free_text",
+          "rule": {
+            "method": "ner_redact",
+            "names": [
+              "Ana Novak",
+              "Marko Petrovic",
+              "Nina Horvat",
+              "Luka Kovac",
+              "Sara Vidmar"
+            ]
+          }
+        }
+      }
+    },
+    "orders": {
+      "primary_key": "order_id",
+      "columns": {
+        "order_id": {
+          "classification": "direct",
+          "rule": {
+            "method": "random_token"
+          }
+        },
+        "customer_id": {
+          "classification": "operational",
+          "rule": {
+            "method": "reference",
+            "table": "customers",
+            "column": "customer_id"
+          }
+        },
+        "product": {
+          "classification": "operational",
+          "rule": {
+            "method": "keep"
+          }
+        },
+        "amount": {
+          "classification": "sensitive",
+          "rule": {
+            "method": "keep"
+          }
+        }
+      }
+    }
+  }
+}

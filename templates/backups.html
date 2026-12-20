@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Backups and rollback{% endblock %}
+{% block content %}
+<h1>Backups and rollback</h1>
+<p class="lead">An encrypted snapshot is made before every school or laboratory web transformation. A failed backup stops that transformation.</p>
+<p>School snapshots include the consistent SQLite source, existing source CSVs and the previously active test dataset with its private map. Laboratory snapshots include that domain's synthetic source and previous active lab copy. Backups stay private; there is no download endpoint.</p>
+<p class="notice warning">Rollback restores the snapshot as a <strong>new active test run</strong>. For the school scope it also restores the source database/CSV snapshot. Current history, users, passwords, sessions and keys are preserved. A safety backup is made before rollback. Evaluation experiments are separate, reproducible jobs.</p>
+<h2>Current active datasets</h2><ul>{% for scope,run_id in active.items() %}<li>{{ scope }}: {% if run_id %}<a href="{{ url_for('run_detail',run_id=run_id) if scope=='school' else url_for('lab_result',lab_id=run_id) }}">{{ run_id[:10] }}</a>{% else %}None{% endif %}</li>{% endfor %}</ul>
+<form method="post" class="toolbar"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="field"><label for="scope">Manual snapshot</label><select name="scope" id="scope">{% for scope in scopes %}<option value="{{ scope }}">{{ scope }}</option>{% endfor %}</select></div><button>Create encrypted backup</button></form>
+<h2>Saved snapshots</h2>
+{% for backup in backups %}<section class="demo-section"><h3>{{ backup.scope }} · {{ backup.created_at }} UTC</h3><p>{{ backup.reason }} · Snapshot <span class="mono">{{ backup.id[:10] }}</span> · Previous active: {{ backup.previous_id[:10] if backup.previous_id else 'None (before first run)' }}</p>
+{% if backup.complete %}<form method="post" action="{{ url_for('rollback_view',backup_id=backup.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><p><label><input class="restore-confirm" type="checkbox" name="confirm" value="restore" required> I understand: restore this dataset snapshot; keep current run history.</label></p><button>Restore this snapshot / Rollback</button></form>{% else %}<p class="notice warning">Source captured, but prior active files were incomplete. This snapshot cannot restore a complete test run.</p>{% endif %}</section>{% else %}<p>No backups yet. Create a snapshot or run a transformation.</p>{% endfor %}
+<p class="muted small">Backups use a dedicated Fernet key derived from the existing master key. They do not contain the master/session key or login database. Protect and retain the original key separately. Local copies on the same disk do not protect against disk loss; copy the protected private state to controlled backup storage. This is a local dataset rollback, not crash-proof multi-service disaster recovery.</p>
+{% endblock %}

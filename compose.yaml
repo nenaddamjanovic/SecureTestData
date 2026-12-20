@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - app_data:/app/data
+      - app_private:/app/private
+      - app_secrets:/app/.secrets
+      - app_instance:/app/instance
+volumes:
+  app_data:
+  app_private:
+  app_secrets:
+  app_instance:

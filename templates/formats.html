@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Developer format contract{% endblock %}
+{% block content %}
+<h1>Developer format contract</h1>
+<p class="lead">Agree the required data formats with the programmers who receive the test dataset.</p>
+<p class="notice warning">{{ contract.agreement }}</p>
+<p>The new <strong>Compatible</strong> school policy keeps the original column names/order, decimal ID widths, valid full dates, relationships, subjects and grades. Existing policies are retained as educational comparisons and may change or remove columns.</p>
+{% for table,rules in contract.tables.items() %}<h2>{{ table }}</h2><div class="table-scroll"><table><thead><tr><th>Column</th><th>Type</th><th>Maximum length</th><th>Pattern / allowed values</th></tr></thead><tbody>{% for field,rule in rules.items() %}<tr><td class="mono">{{ field }}</td><td>{{ rule.type }}</td><td>{{ rule.max_length }}</td><td class="mono">{{ rule.pattern if rule.pattern is defined else (rule['values']|join(', ') if 'values' in rule else 'Non-empty text') }}</td></tr>{% endfor %}</tbody></table></div>{% endfor %}
+<ul>{% for note in contract.notes %}<li>{{ note }}</li>{% endfor %}</ul>
+<p>Configuration: <code>contracts/school.json</code>. This demo contract does not automatically infer requirements or support arbitrary checksums, prefixes or all external database types. Confirm those before real use.</p>
+<a class="button primary" href="{{ url_for('transform_view',policy='compatible') }}">Use Compatible policy</a>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Run {{ run.id[:10] }} · SecureTestData{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">{{ 'INTENTIONAL CSV DEMO' if run.kind == 'demo' else 'SAVED TRANSFORMATION' }}</p><h1>{{ run.policy|capitalize }} dataset</h1><p class="lead">Run <span class="mono">{{ run.id[:10] }}</span> · {{ run.created_at }} UTC</p></div><a class="button" href="{{ url_for('data_view', dataset=run.id) }}">Inspect data</a></div>
+{% if active_school_run == run.id %}<p class="notice success">This is the active school test dataset.</p>{% endif %}
+{% if report.rollback %}<p class="notice">Restored from an encrypted backup as a new run. Previous run history is preserved.</p>{% endif %}
+{% if report.format_contract %}<p class="notice success">Developer format contract passed: original columns/order, numeric ID widths and full ISO dates retained.</p>{% endif %}
+<dl class="stats"><div><dt>Students</dt><dd>{{ run.students }}</dd></div><div><dt>Grades</dt><dd>{{ run.grades }}</dd></div><div><dt>Processing time</dt><dd class="role-value">{{ '%.3f'|format(run.duration) }} s</dd></div><div><dt>Storage</dt><dd class="role-value">{{ 'SQLite + CSV' if has_database else 'CSV demo' }}</dd></div></dl>
+{% if run.kind == 'demo' %}<p class="notice warning">This is a deliberately altered CSV copy. Change: {{ report.change.replace('_', ' ') }}. The original run is unchanged. <a href="{{ url_for('run_detail', run_id=run.source_run) }}">Open original run</a>.</p>{% endif %}
+{% if report.map_encryption %}<p class="notice">Map encryption: <strong>{{ report.map_encryption.description }}</strong>. Token method: <strong>{{ report.tokenization.method }}</strong>. These protect different things.</p>{% endif %}
+{% if current_user.role == 'admin' %}<p><a class="button" href="{{ url_for('recover_id', run_id=run.id) }}">Recover one original ID</a></p>{% endif %}
+<section class="section-heading"><div><h2>Fresh validation</h2><p>Check the current files against the source, policy and encrypted map. Previous reports are not proof of the current state.</p></div></section>
+<form class="toolbar compact" method="post" action="{{ url_for('validate_view', run_id=run.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="field"><label for="format">Check this export</label><select id="format" name="format"><option value="csv">CSV files</option>{% if has_database %}<option value="sqlite">SQLite database</option>{% endif %}</select></div><button class="primary">Validate now</button></form>
+{% if results %}{% set latest = results[0] %}
+<div class="result-heading"><h3>Latest result <span class="status {{ 'pass' if latest.result.valid else 'fail' }}">{{ 'PASS' if latest.result.valid else 'FAIL' }}</span></h3><p>{{ latest.format|upper }} · {{ latest.created_at }} UTC</p></div>
+<div class="table-scroll"><table><thead><tr><th>Result</th><th>Check</th><th>Meaning</th></tr></thead><tbody>{% for check in latest.result.checks %}<tr><td><span class="status {{ 'pass' if check.passed else 'fail' }}">{{ 'PASS' if check.passed else 'FAIL' }}</span></td><td class="mono">{{ check.name }}</td><td>{{ check.message }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted small">Saved validation executions: {{ results|length }}. A new check is needed after any file change.</p>
+{% else %}<p class="muted">No fresh validation yet. Select an export and click Validate now.</p>{% endif %}
+{% if report.checks %}<details><summary>Checks recorded during the original transformation</summary><p class="muted small">These describe the time of creation, not later edits.</p><ul>{% for name, passed in report.checks.items() %}<li>{{ 'PASS' if passed else 'FAIL' }}: {{ name }}</li>{% endfor %}</ul></details>{% endif %}
+<section class="section-heading"><div><h2>Download test data</h2><p>Only approved masked exports are available. No key or token-map download.</p></div></section>
+<div class="download-links">{% for filename in ['students.csv', 'grades.csv', 'report.json'] %}<a class="button" href="{{ url_for('download', run_id=run.id, filename=filename) }}">{{ filename }}</a>{% endfor %}{% if has_database %}<a class="button" href="{{ url_for('download', run_id=run.id, filename='test.db') }}">test.db</a>{% endif %}</div>
+{% if current_user.role == 'admin' and run.kind == 'transform' %}
+<section class="demo-section"><h2>Demonstrate an error</h2><p>Create a separate CSV copy with one intentional change, then validate it. The original run and its SQLite database remain unchanged.</p>
+<form class="toolbar" method="post" action="{{ url_for('demo_change', run_id=run.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="field grow"><label for="change">Intentional change</label><select id="change" name="change"><option value="broken_link">Change a student token and break its grade links</option><option value="invalid_grade">Set one grade to 9, outside the allowed range</option><option value="changed_grade">Change one grade to another valid value</option></select></div><button>Create demo copy</button></form></section>
+{% endif %}
+{% endblock %}
